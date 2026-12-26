@@ -1,0 +1,120 @@
+{
+  "enabled": {
+    "type": "bool",
+    "default": true,
+    "description": "语音功能总开关"
+  },
+  "base_url": {
+    "type": "string",
+    "default": "http://127.0.0.1:9883",
+    "description": "aemeath-tts 兼容 HTTP 服务地址（本机默认 http://127.0.0.1:9883）"
+  },
+  "token_file": {
+    "type": "string",
+    "default": "",
+    "description": "token 文件绝对路径；留空则按环境变量与约定位置自动查找"
+  },
+  "request_timeout": {
+    "type": "float",
+    "default": 240,
+    "description": "单次合成超时（秒），与服务端 request_timeout_seconds 对齐；2026-12-03 实测 RTF≈1.9（0.52 s/字），240 秒只够约 390 字"
+  },
+  "auto_enabled": {
+    "type": "bool",
+    "default": true,
+    "description": "是否自动把 LLM 的文字回复换成语音"
+  },
+  "auto_tts_prob": {
+    "type": "float",
+    "default": 0.2,
+    "description": "每轮出声概率（0–1）；同一轮只掷一次"
+  },
+  "auto_max_msg_len": {
+    "type": "int",
+    "default": 120,
+    "description": "超过这个字数保持文字"
+  },
+  "auto_cooldown_seconds": {
+    "type": "float",
+    "default": 60,
+    "description": "同一会话两条语音的最小间隔（秒）"
+  },
+  "auto_filter_enabled": {
+    "type": "bool",
+    "default": true,
+    "description": "自动朗读的文字筛选总开关：关闭后 5 字下限与屏蔽词都不生效（工具/指令本来就不受它们约束）"
+  },
+  "auto_min_chars": {
+    "type": "int",
+    "default": 5,
+    "description": "自动朗读最小字数（按字符数，不是字节）：低于这个数不念，如「嗯」「好」。填 0 关闭下限"
+  },
+  "blocked_words": {
+    "type": "list",
+    "items": {
+      "type": "string"
+    },
+    "default": [],
+    "description": "自动朗读屏蔽词：回复里出现任一词就整条不念，默认空（不预置）。工具/指令不受影响"
+  },
+  "emotion_enabled": {
+    "type": "bool",
+    "default": true,
+    "description": "是否按内容自动选情绪"
+  },
+  "emotion_default": {
+    "type": "string",
+    "default": "日常",
+    "description": "兜底情绪：日常/活泼/压住情绪/哽咽/激烈/自信"
+  },
+  "emotion_strength": {
+    "type": "float",
+    "default": 45,
+    "description": "兜底情绪强度（15–100）"
+  },
+  "text_max_chars": {
+    "type": "int",
+    "default": 380,
+    "description": "硬上限：工具与 /说 超过直接回「太长了，没念」，自动语音超过则不出声；默认 380 与 240 秒超时对齐（0.52 s/字），不再静默截断"
+  },
+  "voice_style_enabled": {
+    "type": "bool",
+    "default": true,
+    "description": "是否向 LLM 注入「回复会被念出来」的朗读规范（关闭后模型容易写 emoji/括号旁白/语气指令）"
+  },
+  "voice_style_text": {
+    "type": "text",
+    "default": "",
+    "description": "朗读规范正文；留空用内置默认六条"
+  },
+  "pause_markers_enabled": {
+    "type": "bool",
+    "default": true,
+    "description": "允许 `/说` 与 LLM 工具使用 [停顿x秒]（服务端会切段合成，段越多整条越慢；自动语音始终不切段）"
+  },
+  "emotion_judge_enabled": {
+    "type": "bool",
+    "default": true,
+    "description": "用 LLM 判情绪（只在确定要出声时调用一次；失败/超时自动回退关键词表）"
+  },
+  "emotion_judge_timeout": {
+    "type": "float",
+    "default": 8,
+    "description": "情绪判断超时（秒）；超时就用关键词表，不会卡住语音"
+  },
+  "emotion_judge_provider_id": {
+    "type": "string",
+    "default": "",
+    "description": "判情绪用的模型 id；留空用当前会话模型"
+  },
+  "speed_enabled": {
+    "type": "bool",
+    "default": true,
+    "description": "按情绪微调语速（活泼/激烈略快、哽咽/压住情绪略慢，幅度 ±10% 以内）；关闭则恒为 1.0"
+  },
+  "interval_silence_ms": {
+    "type": "int",
+    "default": 200,
+    "description": "引擎句间静音（毫秒，0–1000）。只影响超过 120 字被引擎内部切段的长文本，调小可以让长篇不那么拖"
+  }
+}
