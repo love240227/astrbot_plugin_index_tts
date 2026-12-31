@@ -2,6 +2,37 @@
 
 本文件记录 `astrbot_plugin_index_tts` 的版本变更，最新版本排在最前。
 
+## v0.7.8（2026-12-31）
+
+- **AUD-008 `/说` 权限与共享限流**：新增 `explicit_admin_only=false`、`explicit_whitelist=[]`、
+  `explicit_cooldown_seconds=90`、`explicit_queue_limit=2`。`/说` 与 LLM 工具 `aemeath_tts`
+  共用同一权限判断与限流器（每用户 + 每会话冷却、每会话在途/排队上限；`0` = 关闭/不限）；
+  管理员始终允许，自动朗读不检查该权限、不占配额。工具被拒置 `_index_tts_tool_blocked`，
+  同一事件后续调用直接返回短句；失败/取消退款不占冷却。**默认行为变化**：`/说` 从无冷却
+  变为 90 秒冷却 + 每会话最多 2 条在途；工具从“每会话 90 秒”变为“每用户 + 每会话 90 秒，
+  且与 `/说` 共用桶”。恢复旧行为可设 `explicit_cooldown_seconds=0`、`explicit_queue_limit=0`。
+- **AUD-120 语音条时长保护（改发音频文件）**：新增 `core/audio.py`（标准库 `wave` 读成品
+  WAV 头量时长，不依赖 ffprobe；阈值 `VOICE_MAX_SECONDS=58.0`）。`<=58.0s` 发语音条 Record；
+  `>58.0s` 或量不出时长（非 WAV / 截断 / 0 帧）改发音频文件 File 并附简短说明（`/说`、
+  LLM 工具、自动朗读三条入口都覆盖）；**不切分、不发多条语音**；整段 WAV 仍按原逻辑缓存；
+  `text_max_chars=380` 输入上限不变。
+- **AUD-011 缓存保留策略（IT-12）**：新增 `cache_max_files=100`、`cache_max_mb=200`、
+  `cache_max_age_days=7`（`0` = 关闭该项限制）；只清理 `tts_*.wav`，保护最近 10 分钟内修改
+  的文件与当前批次/正在写入文件；写 WAV、启动迁移/清理、每小时周期清理全部放线程执行；
+  新增插件内部 `cache_stats()` / `cache_cleanup()`；`/语音状态` 管理员详情增加缓存统计行，
+  既有错误行统一改为 `缓存：不可用[...]`（普通成员不加统计行、其余输出不变）。
+  **首次升级启动会删除超过 7 天或超个数/字节上限的旧 WAV（不可恢复；缓存可再生）**。
+- **AUD-005 缓存清单/版本治理（IT）**：新增 `cache_manifest.json`
+  （`{"schema_version":1,"owner":"astrbot_plugin_index_tts","kind":"tts_wav_cache"}`，不列 entries）；
+  缺失（旧缓存/首次）补 v1 并保留旧 WAV；旧版本走纯函数 `migrate_manifest` 链并写回；
+  损坏清单先隔离为 `.bad-<ts>` 再重建 v1；清单版本高于当前 / 迁移失败 / 读失败 → fail-closed
+  （`_cache_error` 置位，不合成、不写不删缓存，`/说` 与工具返回 `cache_blocked` 文案）；
+  恢复方式：移走 `cache_manifest.json` 后重载插件。**降级限制**：≤v0.7.7 的旧代码不读清单，
+  降级后没有版本保护（详见 README「数据与隐私」）。
+- 自检新增限流器、权限/共享冷却/并发准入、WAV 时长与 File 回退、缓存清理/清单/初始化/
+  状态命令等用例 → **PASS 943 / FAIL 0**（基线 v0.7.7 为 535）。
+- 版本 `0.7.8`。
+
 ## v0.7.7（2026-12-04）
 
 - **工具说明补「禁止自行分段」**：v0.7.5 的「原文原样传，不要截断或只挑一段」被模型绕过 ——

@@ -75,7 +75,7 @@
   "text_max_chars": {
     "type": "int",
     "default": 380,
-    "description": "硬上限：工具与 /说 超过直接回「太长了，没念」，自动语音超过则不出声；默认 380 与 240 秒超时对齐（0.52 s/字），不再静默截断"
+    "description": "输入字数硬上限：工具与 /说 超过直接回「太长了，没念」，自动语音超过则不出声；默认 380 与 240 秒超时对齐（0.52 s/字），不再静默截断。它按合成耗时预算设定，不是成品时长上限；成品超过约 58 秒会改发音频文件"
   },
   "voice_style_enabled": {
     "type": "bool",
@@ -116,5 +116,43 @@
     "type": "int",
     "default": 200,
     "description": "引擎句间静音（毫秒，0–1000）。只影响超过 120 字被引擎内部切段的长文本，调小可以让长篇不那么拖"
+  },
+  "explicit_admin_only": {
+    "type": "bool",
+    "default": false,
+    "description": "显式语音入口（/说 与 LLM 工具）仅管理员/白名单可用；默认关闭=全员可用。管理员始终允许；自动朗读不受此项约束"
+  },
+  "explicit_whitelist": {
+    "type": "list",
+    "items": {
+      "type": "string"
+    },
+    "default": [],
+    "description": "允许使用显式语音的用户 ID 列表（仅 explicit_admin_only=true 时生效；管理员始终允许；按用户 ID 跨会话匹配）"
+  },
+  "explicit_cooldown_seconds": {
+    "type": "float",
+    "default": 90,
+    "description": "同一用户、同一会话两条显式语音的最小间隔（秒，0–3600）；/说 与工具共用，0=关闭冷却；自动朗读有独立冷却"
+  },
+  "explicit_queue_limit": {
+    "type": "int",
+    "default": 2,
+    "description": "同一会话同时排队/合成的显式语音上限（含正在合成的一条，0–100）；0=不限制"
+  },
+  "cache_max_files": {
+    "type": "int",
+    "default": 100,
+    "description": "WAV 缓存最多保留的 tts_*.wav 个数（0=不限制）；最近 10 分钟内的文件受保护，其他文件不参与统计/清理"
+  },
+  "cache_max_mb": {
+    "type": "int",
+    "default": 200,
+    "description": "WAV 缓存（tts_*.wav）总大小上限，单位 MB（0=不限制）；最近 10 分钟内的文件受保护"
+  },
+  "cache_max_age_days": {
+    "type": "int",
+    "default": 7,
+    "description": "WAV 缓存最大保留天数（0=不限制）；超过上限的旧 tts_*.wav 在启动与每小时清理时删除（缓存可再生，删除不可恢复）"
   }
 }

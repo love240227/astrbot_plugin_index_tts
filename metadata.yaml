@@ -1,7 +1,7 @@
 name: astrbot_plugin_index_tts
 display_name: IndexTTS 语音
 desc: 把文字回复接到 IndexTTS / aemeath-tts 兼容 HTTP 服务，用配置的音色说话。
-version: 0.7.7
+version: 0.7.8
 author: love240227
 repo: "https://github.com/love240227/astrbot_plugin_index_tts"
 astrbot_version: ">=4.0.0"

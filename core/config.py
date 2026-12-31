@@ -37,6 +37,16 @@ DEFAULTS = {
     "emotion_judge_provider_id": "",
     "speed_enabled": True,
     "interval_silence_ms": 200,
+    # 显式语音入口（/说 与 LLM 工具）权限与共享限流（AUD-008）。
+    # 自动朗读不检查 explicit_admin_only、不占 explicit_* 配额（它有自己的冷却）。
+    "explicit_admin_only": False,
+    "explicit_whitelist": [],
+    "explicit_cooldown_seconds": 90.0,
+    "explicit_queue_limit": 2,
+    # WAV 缓存保留策略（AUD-011）：只清理 tts_*.wav；0 = 关闭该项限制。
+    "cache_max_files": 100,
+    "cache_max_mb": 200,
+    "cache_max_age_days": 7,
 }
 
 EMOTIONS = ("日常", "活泼", "压住情绪", "哽咽", "激烈", "自信")
@@ -137,6 +147,17 @@ class Config:
         self.speed_enabled = _bool(raw["speed_enabled"], True)
         # 引擎句间静音：只对超长文本被引擎内部切段时生效（请求级参数，服务端 0–1000）
         self.interval_silence_ms = int(_num(raw["interval_silence_ms"], 200, 0, 1000))
+        # 显式语音入口（/说 与 LLM 工具）权限与共享限流（AUD-008）
+        self.explicit_admin_only = _bool(raw["explicit_admin_only"], False)
+        self.explicit_whitelist = _words(raw["explicit_whitelist"])
+        self.explicit_cooldown_seconds = _num(
+            raw["explicit_cooldown_seconds"], 90, 0, 3600
+        )
+        self.explicit_queue_limit = int(_num(raw["explicit_queue_limit"], 2, 0, 100))
+        # WAV 缓存保留策略（AUD-011）：0 = 关闭该项限制
+        self.cache_max_files = int(_num(raw["cache_max_files"], 100, 0, 100000))
+        self.cache_max_mb = int(_num(raw["cache_max_mb"], 200, 0, 1000000))
+        self.cache_max_age_days = int(_num(raw["cache_max_age_days"], 7, 0, 3650))
         self._token = None
         self.token_source = ""
 
