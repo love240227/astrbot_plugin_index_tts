@@ -113,6 +113,10 @@ async def main() -> int:
         "auto_tts_prob": 1.0,
         "auto_cooldown_seconds": 0,
         "auto_max_msg_len": 200,
+        # v0.7.8：显式入口默认有 90 秒冷却与每会话 2 条上限；e2e 同一会话连续 /说 与工具调用，
+        # 这里关闭冷却/排队限制（否则会被限流拒绝）。
+        "explicit_cooldown_seconds": 0,
+        "explicit_queue_limit": 0,
     }
     plugin = mod.IndexTTSPlugin(context=None, config=cfg)
 
@@ -231,10 +235,10 @@ async def main() -> int:
     ok(1.15 <= ratio <= 1.32,
        f"0.9/1.1 时长比≈1.22（慢 {d_slow}s / 快 {d_fast}s = {ratio:.2f}）")
 
-    print("== 4. 工具门禁：关闭开关后返回 None ==")
+    print("== 4. 工具门禁：关闭开关后返回关闭文案 ==")
     plugin.cfg.enabled = False
     blocked = await plugin.aemeath_tts(make_event("x"), message="不该出声")
-    ok(blocked is None, "开关关闭时工具不出声")
+    ok(blocked == "语音功能当前是关闭状态。", "开关关闭时工具不出声并返回关闭文案")
     plugin.cfg.enabled = True
 
     print("== 5. 失败路径：错误 token 必须抛 unauthorized ==")
@@ -247,7 +251,7 @@ async def main() -> int:
         eq(exc.kind, "unauthorized", "错误 token 映射 unauthorized")
     await bad.client.close()
 
-    await plugin.client.close()
+    await plugin.terminate()
     files = sorted(OUT.glob("tts_*.wav"))
     ok(len(files) >= 3, f"产物文件数 {len(files)} >= 3")
     print(f"\n产物目录：{OUT}")
